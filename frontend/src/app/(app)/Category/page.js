@@ -4,8 +4,8 @@ import Link from "@mui/material/Link";
 import React from "react";
 
 const page = async () => {
-  const data = await getData("/category/getAll");
-
+  const data = await getData("/category/getAllActive");
+  console.log("Data", data);
   return (
     <>
       <Grid
@@ -30,7 +30,7 @@ const page = async () => {
                 }}
               >
                 <Link
-                  href={`/Category/${value._id}`}
+                  href={`/Category/${value.value}`}
                   sx={{ color: "white" }}
                   underline="none"
                 >
@@ -39,7 +39,7 @@ const page = async () => {
                     sx={{ color: "white", fontWeight: "bold" }}
                     variant="h4"
                   >
-                    {value.name}
+                    {value.label}
                   </Typography>
                 </Link>
               </Grid>

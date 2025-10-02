@@ -14,7 +14,9 @@ export const getAllCategory = async (req, res) => {
     const totalRecords = await Category.countDocuments();
     const recordsFiltered = categories.length;
     const pages = Math.ceil(totalRecords / pageSize);
-    res.status(200).json({ categories, totalRecords, recordsFiltered, pages });
+    return res
+      .status(200)
+      .json({ categories, totalRecords, recordsFiltered, pages });
   } catch (error) {
     res.status(500).json({ message: "Server Error Occured", details: error });
   }
@@ -24,7 +26,7 @@ export const addCategory = async (req, res) => {
   const { error } = categoryValidator(req.body);
   if (error) {
     return res.status(400).json({
-      message: `validation error`,
+      message: "validation error",
       details: error?.details[0]?.message,
     });
   }
@@ -33,9 +35,16 @@ export const addCategory = async (req, res) => {
       name: req.body.name,
     });
     await category.save();
-    res.status(200);
+
+    // ✅ Always return JSON (with status)
+    return res.status(201).json({
+      message: "Category added successfully",
+      data: category,
+    });
   } catch (error) {
-    res.status(500).json({ message: "Server Error Occured", details: error });
+    return res
+      .status(500)
+      .json({ message: "Server Error Occurred", details: error.message });
   }
 };
 
@@ -48,7 +57,7 @@ export const getAllActiveCategory = async (req, res) => {
         label: value.name,
       };
     });
-    res.status(200).json(newCategory);
+    return res.status(200).json(newCategory);
   } catch (error) {
     res.status(500).json({ message: "Server Error Occured", details: error });
   }
@@ -57,11 +66,11 @@ export const getAllActiveCategory = async (req, res) => {
 export const getCategoryById = async (req, res) => {
   const paramId = req.params.paramId;
   if (!paramId) {
-    res.status(400).json({ message: "Id is Required" });
+    return res.status(400).json({ message: "Id is Required" });
   }
   try {
     const category = await Category.findById(paramId);
-    res.status(200).json(category);
+    return res.status(200).json(category);
   } catch (error) {
     res.status(500).json({ message: "Server Error Occured", details: error });
   }
@@ -71,11 +80,11 @@ export const updateCategory = async (req, res) => {
   const id = req.params.id;
   console.log("id", id);
   if (!id) {
-    res.status(400).json({ message: "Bad Request Error" });
+    return res.status(400).json({ message: "Bad Request Error" });
   }
   const { error } = categoryValidator(req.body);
   if (error) {
-    res.status(400).json({
+    return res.status(400).json({
       message: "Validation Error",
       details: error.details[0].message,
     });
@@ -87,9 +96,9 @@ export const updateCategory = async (req, res) => {
       { new: true, runValidators: true }
     );
     if (!data) {
-      res.status(404).json({ message: "Category Not Found" });
+      return res.status(404).json({ message: "Category Not Found" });
     }
-    res.status(200).json({ message: "Updated Successfully" });
+    return res.status(200).json({ message: "Updated Successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server Error Occured", details: error });
   }
@@ -108,11 +117,11 @@ export const deActivateCategory = async (req, res) => {
       },
       { new: true, runValidators: true }
     );
-    console.log("Data", data);
+
     if (!data) {
-      res.status(404).json({ message: "Category not Found" });
+      return res.status(404).json({ message: "Category not Found" });
     }
-    res.status(200).json({ message: "Deactivated Successfully" });
+    return res.status(200).json({ message: "Deactivated Successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server Error", details: error });
   }
@@ -133,9 +142,9 @@ export const activateCategory = async (req, res) => {
     );
     console.log("Data", data);
     if (!data) {
-      res.status(404).json({ message: "Category not Found" });
+      return res.status(404).json({ message: "Category not Found" });
     }
-    res.status(200).json({ message: "Activated Successfully" });
+    return res.status(200).json({ message: "Activated Successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server Error", details: error });
   }
