@@ -50,4 +50,6 @@ export const {
   useAddCategoryMutation,
   useGetCategoryByIdQuery,
   useUpdateCategoryMutation,
+  useDeActivateCategoryMutation,
+  useActivateCategoryMutation,
 } = categoryApi;

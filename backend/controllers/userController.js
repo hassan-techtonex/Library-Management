@@ -93,3 +93,24 @@ export const loginUser = async (req, res) => {
     res.status(500).json({ message: "Server Error", details: error });
   }
 };
+
+export const getAllUsers = async (req, res) => {
+  try {
+    // 1. Find the role id for "user"
+    const userRole = await Roles.findOne({ name: "user" });
+
+    if (!userRole) {
+      return res.status(404).json({ message: "User role not found" });
+    }
+
+    // 2. Find all users with that role id
+    const users = await User.find({
+      role: userRole._id,
+      validFlag: true,
+    }).populate("role", "name"); // optional: shows role name instead of just id
+
+    return res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Server Error Occurred", details: error });
+  }
+};

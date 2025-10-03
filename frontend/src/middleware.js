@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 
+// Define which roles can access which paths
+const routeRoles = [
+  { path: "/Books", roles: ["admin", "superAdmin"] }, // multiple routes prefix
+  { path: "/Categories", roles: ["admin", "superAdmin"] },
+  { path: "/Users/Account", roles: ["superAdmin"] }, // only superAdmin
+];
+
 export function middleware(req) {
   const token = req.cookies.get("BMSToken")?.value;
 
@@ -9,30 +16,28 @@ export function middleware(req) {
   }
 
   try {
-    const decoded = jwt.decode(token); // if you want to verify, use jwt.verify with secret
-    console.log("Decoded token:", decoded);
+    const decoded = jwt.decode(token);
+    if (!decoded) throw new Error("Invalid token");
 
-    const { role } = decoded;
+    const userRole = decoded.role;
+    const matchedRoute = routeRoles.find((route) =>
+      req.nextUrl.pathname.startsWith(route.path)
+    );
 
-    // ✅ Allow both admin and superAdmin
-    const allowedRoles = ["admin", "superAdmin"];
-
-    if (
-      (req.nextUrl.pathname.startsWith("/Books/Add") ||
-        req.nextUrl.pathname.startsWith("/Books/View")) &&
-      !allowedRoles.includes(role)
-    ) {
+    // If route is protected and user role is not allowed
+    if (matchedRoute && !matchedRoute.roles.includes(userRole)) {
       return NextResponse.redirect(new URL("/Unauthorized", req.url));
     }
 
+    // User has access
     return NextResponse.next();
   } catch (err) {
-    console.error("Invalid token:", err);
+    console.error("Token error:", err);
     return NextResponse.redirect(new URL("/Login", req.url));
   }
 }
 
-// ✅ Apply middleware to protected routes
+// Apply middleware to all routes that need protection
 export const config = {
   matcher: [
     "/Books/Add",
@@ -41,5 +46,6 @@ export const config = {
     "/Categories/Update/:path*",
     "/Categories/Add",
     "/Categories/View",
+    "/Users/Account",
   ],
 };

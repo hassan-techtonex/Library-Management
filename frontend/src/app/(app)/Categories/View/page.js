@@ -1,5 +1,9 @@
 "use client";
-import { useGetAllCategoryMutation } from "@/services/categoryApi";
+import {
+  useGetAllCategoryMutation,
+  useDeActivateCategoryMutation,
+  useActivateCategoryMutation,
+} from "@/services/categoryApi";
 import { Stack, Box } from "@mui/system";
 import React, { useEffect, useMemo } from "react";
 import {
@@ -16,7 +20,11 @@ import {
 } from "@mui/material";
 import styled from "@emotion/styled";
 import Link from "next/link";
+import { toast } from "react-toastify";
 const page = () => {
+  const [getAllCategory, response] = useGetAllCategoryMutation();
+  const [deleteCategory, dactiveResponse] = useDeActivateCategoryMutation();
+  const [activeCategory, activeResponse] = useActivateCategoryMutation();
   const StyledTableHead = styled(TableHead)`
     background-color: #1976d2;
   `;
@@ -53,18 +61,18 @@ const page = () => {
                 size="small"
                 variant="outlined"
                 color="error"
-                // onClick={() => handleDelete(row._id)}
+                onClick={() => handleDelete(row._id)}
               >
-                Delete
+                {dactiveResponse?.isLoading ? "Loading..." : "Delete"}
               </Button>
             ) : (
               <Button
                 size="small"
                 variant="outlined"
                 color="error"
-                // onClick={() => handleActivate(row._id)}
+                onClick={() => handleActivate(row._id)}
               >
-                Activate
+                {activeResponse?.isLoading ? "Loading..." : "Activate"}
               </Button>
             )}
           </div>
@@ -73,12 +81,17 @@ const page = () => {
     ],
     []
   );
-  const [getAllCategory, response] = useGetAllCategoryMutation();
-  console.log("response", response);
+
   const [page, setPage] = React.useState(1);
   const pageSize = 4;
   const handleChange = (event, value) => {
     setPage(value);
+  };
+  const handleDelete = async (id) => {
+    await deleteCategory(id);
+  };
+  const handleActivate = async (id) => {
+    await activeCategory(id);
   };
   const totalRecords = (response && response?.data?.totalRecords) || 0;
   const totalPages = Math.ceil(totalRecords / pageSize);
@@ -89,6 +102,18 @@ const page = () => {
     };
     getAllCategory(obj);
   }, [page]);
+  useEffect(() => {
+    if (dactiveResponse?.isSuccess) {
+      toast.success("Category DeActivate SuccessFully");
+      getAllCategory({ page, pageSize });
+    }
+  }, [dactiveResponse]);
+  useEffect(() => {
+    if (activeResponse?.isSuccess) {
+      toast.success("Category Activate Successfully");
+      getAllCategory({ page, pageSize });
+    }
+  }, [activeResponse]);
   return (
     <Box maxWidth={"lg"} mx={"auto"} mt={"20px"}>
       <Box
